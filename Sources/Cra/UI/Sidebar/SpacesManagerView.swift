@@ -471,6 +471,14 @@ private final class SpaceManagerCard: NSView, NSTextFieldDelegate {
     }
     func debugHoverIcon() { header.pointerHoverChecked(true) }
     var debugLook: String { "field=\(renameField == nil ? 0 : 1) dash=\(iconBox.debugDashShown ? 1 : 0)" }
+    /// For `cra://debug?spacesCardInk=`: whether the space's name and its first tab's are drawn light or dark.
+    var debugInk: String {
+        let tone = { (c: NSColor?) -> String in
+            guard let c = c?.usingColorSpace(.sRGB) else { return "none" }
+            return 0.2126 * c.redComponent + 0.7152 * c.greenComponent + 0.0722 * c.blueComponent > 0.5 ? "light" : "dark"
+        }
+        return "\(title.stringValue) name=\(tone(title.textColor)) tab=\(tone(list.debugTabInk))"
+    }
 }
 
 extension SpacesManagerView {
@@ -479,6 +487,12 @@ extension SpacesManagerView {
     static func debugFirstCard(in window: NSWindow?) -> (point: (String) -> NSPoint?, hoverIcon: () -> Void, look: () -> String)? {
         guard let card = ViewSnapshot.find("SpaceManagerCard", in: window) as? SpaceManagerCard else { return nil }
         return ({ card.debugPoint($0) }, { card.debugHoverIcon() }, { card.debugLook })
+    }
+
+    /// `cra://debug?spacesCardInk=`: every card's names as drawn, in the cards' order.
+    static func debugInks(in window: NSWindow?) -> String? {
+        guard let view = ViewSnapshot.find("SpacesManagerView", in: window) as? SpacesManagerView else { return nil }
+        return view.order.compactMap { view.cards[$0]?.debugInk }.joined(separator: ", ")
     }
 }
 

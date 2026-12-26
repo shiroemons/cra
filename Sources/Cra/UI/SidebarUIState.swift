@@ -99,17 +99,18 @@ final class SidebarUIState {
 
     /// The theme this window's sidebar shows for a space: its front page's colour while the sidebar follows the page,
     /// for the space it is on and those a swipe pages to (#1850), else the space's own. Editors read `space.theme`.
-    func shownTheme(of space: Space) -> SpaceTheme {
-        guard let color = pageTints[space.id] else { return space.theme }
+    /// `onCard`: in a Library ▸ Spaces card (PageTint.color(_:onCard:)).
+    func shownTheme(of space: Space, onCard: Bool = false) -> SpaceTheme {
+        guard let color = PageTint.color(pageTints[space.id], onCard: onCard) else { return space.theme }
         return PageTint.theme(space: space.theme, pageColor: color, enabled: true)
     }
 
     /// shownTheme(of:)'s palette. Under "Translucent sidebar" a page's colour is opaque at the top, across the
     /// toolbar's band, and fades into the glass's opacity below (PageTint.glassFade), so the band reads as one.
     /// A page's colour keeps its own light or dark under View ▸ Appearance's Light or Dark, as the toolbar does.
-    func shownPalette(of space: Space) -> SpacePalette {
-        let tinted = pageTints[space.id] != nil
-        var palette = shownTheme(of: space).palette(
+    func shownPalette(of space: Space, onCard: Bool = false) -> SpacePalette {
+        let tinted = PageTint.color(pageTints[space.id], onCard: onCard) != nil
+        var palette = shownTheme(of: space, onCard: onCard).palette(
             forcedDark: PageTint.forcedDark(SystemAppearance.shared.forcedDark, tinted: tinted),
             arcGround: PageTint.arcGround(tinted: tinted))
         guard palette.glass, tinted else { return palette }

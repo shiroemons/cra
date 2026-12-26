@@ -341,6 +341,11 @@ final class SpaceListView: NSView, NSDraggingSource {
         (shownList(ui: ui)?.views[.divider] as? DividerRowView)?.debugClickClear(press: press) ?? false
     }
 
+    /// Scenarios (cra://debug?spacesCardInk=<label>): the first tab's name as drawn, nil in a list without one.
+    var debugTabInk: NSColor? {
+        rows.lazy.compactMap { self.views[$0.key] as? TabRowView }.first?.debugTitleInk
+    }
+
     /// The shown space's list in the sidebar of `ui`'s window, not a Spaces card's.
     private static func shownList(ui: SidebarUIState) -> SpaceListView? {
         all.allObjects.first { $0.ui === ui && $0.window != nil && $0.showsNewTab && $0.store.showsSpace($0.spaceID, in: $0, window: ui.windowID) }
@@ -758,7 +763,7 @@ final class SpaceListView: NSView, NSDraggingSource {
 
     private func build() -> Built? {
         guard let space = store.space(spaceID) else { return nil }
-        let palette = ui.shownPalette(of: space)
+        let palette = ui.shownPalette(of: space, onCard: !showsNewTab)
         let window = ui.windowID
         let drop = ui.listDrop
         let picks = ui.multiSelection
